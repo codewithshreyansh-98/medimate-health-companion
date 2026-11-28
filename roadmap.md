@@ -2,3 +2,4 @@
 - [ ] Connect authentication and separate guest demo routes.
 - [ ] Connect dashboard and persistent CRUD for existing modules.
 - [ ] Verify authentication, ownership isolation, persistence, and tests.
+- [x] Fix the reported date-field and Supabase write type errors without continuing Phase 1 integration.

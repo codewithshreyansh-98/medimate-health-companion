@@ -19,10 +19,43 @@ export const loadHealth = createServerFn({ method: 'POST' }).middleware([require
 
 export const saveHealth = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(saveSchema).handler(async ({ data, context }) => {
   if ((data.table === 'health_records' || data.table === 'prescriptions') && data.values.file_path && !data.values.file_path.startsWith(`${context.userId}/`)) throw new Error('Document does not belong to your account');
-  const values = { ...data.values, user_id: context.userId };
-  const result = data.id
-    ? await context.supabase.from(data.table).update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
-    : await context.supabase.from(data.table).insert(values).select('id').single();
+  // Narrow the table and its values together before invoking Supabase's strict
+  // write overloads. A union-valued table loses that relationship.
+  const db = context.supabase;
+  const result = await (async () => {
+    switch (data.table) {
+      case 'medications': {
+        const values = { ...data.values, user_id: context.userId };
+        return data.id
+          ? db.from('medications').update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
+          : db.from('medications').insert(values).select('id').single();
+      }
+      case 'medicine_reminders': {
+        const values = { ...data.values, user_id: context.userId };
+        return data.id
+          ? db.from('medicine_reminders').update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
+          : db.from('medicine_reminders').insert(values).select('id').single();
+      }
+      case 'prescriptions': {
+        const values = { ...data.values, user_id: context.userId };
+        return data.id
+          ? db.from('prescriptions').update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
+          : db.from('prescriptions').insert(values).select('id').single();
+      }
+      case 'health_records': {
+        const values = { ...data.values, user_id: context.userId };
+        return data.id
+          ? db.from('health_records').update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
+          : db.from('health_records').insert(values).select('id').single();
+      }
+      case 'appointments': {
+        const values = { ...data.values, user_id: context.userId };
+        return data.id
+          ? db.from('appointments').update(values).eq('id', data.id).eq('user_id', context.userId).select('id').single()
+          : db.from('appointments').insert(values).select('id').single();
+      }
+    }
+  })();
   if (result.error) throw new Error(`Unable to save: ${result.error.message}`);
   return result.data;
 });

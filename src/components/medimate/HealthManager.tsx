@@ -70,7 +70,8 @@ export function HealthManager({ table, compact = false }: { table: HealthTable; 
     const next: Record<string,string> = {};
     for (const f of fields[table]) {
       next[f.key] = row ? str(row,f.key) : f.options?.[0] ?? (f.type === 'date' && f.required ? localDate() : '');
-      if (row && f.type === 'datetime-local' && next[f.key]) { const d = new Date(next[f.key]); next[f.key] = `${localDate(d)}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+      const value = next[f.key];
+      if (row && f.type === 'datetime-local' && value) { const d = new Date(value); next[f.key] = `${localDate(d)}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
     }
     setValues(next); setEditing(row); setFile(null); setError(''); setVerified(false);
     setDays(row && 'reminder_days' in row ? row.reminder_days : [0,1,2,3,4,5,6]); setActive(row && 'is_active' in row ? row.is_active : true); setOpen(true);
