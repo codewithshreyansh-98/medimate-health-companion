@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## MediMate
+- All demo/synthetic data lives in src/lib/demo-data.ts and must be labelled in the UI (DemoBadge) — why: never present fake health data or mock AI/OCR/barcode as real.
+- Prescription extraction (src/lib/prescription-parser.ts) only copies values present in the text and flags missing ones — why: healthcare safety, never invent dosages.
+- Reminder state is a client store (src/lib/reminder-store.ts) until Lovable Cloud is connected — why: hackathon demo mode with no backend yet.
+- App pages live under /app/* with src/routes/app.tsx as the sidebar layout.
