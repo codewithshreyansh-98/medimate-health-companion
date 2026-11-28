@@ -8,7 +8,7 @@ import { PageHeader, Panel, SafetyNote } from "@/components/medimate/ui";
 import { demoUser } from "@/lib/demo-data";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/app/settings")({
+export const Route = createFileRoute("/_authenticated/app/settings")({
   head: () => pageHead("Settings", "Manage your profile, notifications and privacy."),
   component: Settings,
 });

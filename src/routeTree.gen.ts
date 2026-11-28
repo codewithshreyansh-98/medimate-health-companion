@@ -10,25 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteImport } from './routes/app'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppIndexRouteImport } from './routes/app.index'
-import { Route as AppAssistantRouteImport } from './routes/app.assistant'
-import { Route as AppMedicinesRouteImport } from './routes/app.medicines'
-import { Route as AppPrescriptionsRouteImport } from './routes/app.prescriptions'
-import { Route as AppRecordsRouteImport } from './routes/app.records'
-import { Route as AppRemindersRouteImport } from './routes/app.reminders'
-import { Route as AppScannerRouteImport } from './routes/app.scanner'
-import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as DemoSectionRouteImport } from './routes/demo.$section'
+import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppAssistantRouteImport } from './routes/_authenticated/app.assistant'
+import { Route as AuthenticatedAppMedicinesRouteImport } from './routes/_authenticated/app.medicines'
+import { Route as AuthenticatedAppPrescriptionsRouteImport } from './routes/_authenticated/app.prescriptions'
+import { Route as AuthenticatedAppRecordsRouteImport } from './routes/_authenticated/app.records'
+import { Route as AuthenticatedAppRemindersRouteImport } from './routes/_authenticated/app.reminders'
+import { Route as AuthenticatedAppScannerRouteImport } from './routes/_authenticated/app.scanner'
+import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -36,92 +38,121 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DemoSectionRoute = DemoSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => DemoRoute,
+} as any)
+const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AppAssistantRoute = AppAssistantRouteImport.update({
-  id: '/assistant',
-  path: '/assistant',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppMedicinesRoute = AppMedicinesRouteImport.update({
-  id: '/medicines',
-  path: '/medicines',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPrescriptionsRoute = AppPrescriptionsRouteImport.update({
-  id: '/prescriptions',
-  path: '/prescriptions',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRecordsRoute = AppRecordsRouteImport.update({
+const AuthenticatedAppAssistantRoute =
+  AuthenticatedAppAssistantRouteImport.update({
+    id: '/assistant',
+    path: '/assistant',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppMedicinesRoute =
+  AuthenticatedAppMedicinesRouteImport.update({
+    id: '/medicines',
+    path: '/medicines',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppPrescriptionsRoute =
+  AuthenticatedAppPrescriptionsRouteImport.update({
+    id: '/prescriptions',
+    path: '/prescriptions',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppRecordsRoute = AuthenticatedAppRecordsRouteImport.update({
   id: '/records',
   path: '/records',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AppRemindersRoute = AppRemindersRouteImport.update({
-  id: '/reminders',
-  path: '/reminders',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppScannerRoute = AppScannerRouteImport.update({
+const AuthenticatedAppRemindersRoute =
+  AuthenticatedAppRemindersRouteImport.update({
+    id: '/reminders',
+    path: '/reminders',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppScannerRoute = AuthenticatedAppScannerRouteImport.update({
   id: '/scanner',
   path: '/scanner',
-  getParentRoute: () => AppRoute,
+  getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
+const AuthenticatedAppSettingsRoute =
+  AuthenticatedAppSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
-  '/app/assistant': typeof AppAssistantRoute
-  '/app/medicines': typeof AppMedicinesRoute
-  '/app/prescriptions': typeof AppPrescriptionsRoute
-  '/app/records': typeof AppRecordsRoute
-  '/app/reminders': typeof AppRemindersRoute
-  '/app/scanner': typeof AppScannerRoute
-  '/app/settings': typeof AppSettingsRoute
-  '/app/': typeof AppIndexRoute
+  '/demo': typeof DemoRouteWithChildren
+  '/app': typeof AuthenticatedAppRouteWithChildren
+  '/demo/$section': typeof DemoSectionRoute
+  '/app/assistant': typeof AuthenticatedAppAssistantRoute
+  '/app/medicines': typeof AuthenticatedAppMedicinesRoute
+  '/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
+  '/app/records': typeof AuthenticatedAppRecordsRoute
+  '/app/reminders': typeof AuthenticatedAppRemindersRoute
+  '/app/scanner': typeof AuthenticatedAppScannerRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/app/assistant': typeof AppAssistantRoute
-  '/app/medicines': typeof AppMedicinesRoute
-  '/app/prescriptions': typeof AppPrescriptionsRoute
-  '/app/records': typeof AppRecordsRoute
-  '/app/reminders': typeof AppRemindersRoute
-  '/app/scanner': typeof AppScannerRoute
-  '/app/settings': typeof AppSettingsRoute
-  '/app': typeof AppIndexRoute
+  '/demo': typeof DemoRouteWithChildren
+  '/demo/$section': typeof DemoSectionRoute
+  '/app/assistant': typeof AuthenticatedAppAssistantRoute
+  '/app/medicines': typeof AuthenticatedAppMedicinesRoute
+  '/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
+  '/app/records': typeof AuthenticatedAppRecordsRoute
+  '/app/reminders': typeof AuthenticatedAppRemindersRoute
+  '/app/scanner': typeof AuthenticatedAppScannerRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/app': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/app': typeof AppRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/app/assistant': typeof AppAssistantRoute
-  '/app/medicines': typeof AppMedicinesRoute
-  '/app/prescriptions': typeof AppPrescriptionsRoute
-  '/app/records': typeof AppRecordsRoute
-  '/app/reminders': typeof AppRemindersRoute
-  '/app/scanner': typeof AppScannerRoute
-  '/app/settings': typeof AppSettingsRoute
-  '/app/': typeof AppIndexRoute
+  '/demo': typeof DemoRouteWithChildren
+  '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/demo/$section': typeof DemoSectionRoute
+  '/_authenticated/app/assistant': typeof AuthenticatedAppAssistantRoute
+  '/_authenticated/app/medicines': typeof AuthenticatedAppMedicinesRoute
+  '/_authenticated/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
+  '/_authenticated/app/records': typeof AuthenticatedAppRecordsRoute
+  '/_authenticated/app/reminders': typeof AuthenticatedAppRemindersRoute
+  '/_authenticated/app/scanner': typeof AuthenticatedAppScannerRoute
+  '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/app'
     | '/auth'
+    | '/demo'
+    | '/app'
+    | '/demo/$section'
     | '/app/assistant'
     | '/app/medicines'
     | '/app/prescriptions'
@@ -134,6 +165,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/demo'
+    | '/demo/$section'
     | '/app/assistant'
     | '/app/medicines'
     | '/app/prescriptions'
@@ -145,22 +178,26 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/app'
+    | '/_authenticated'
     | '/auth'
-    | '/app/assistant'
-    | '/app/medicines'
-    | '/app/prescriptions'
-    | '/app/records'
-    | '/app/reminders'
-    | '/app/scanner'
-    | '/app/settings'
-    | '/app/'
+    | '/demo'
+    | '/_authenticated/app'
+    | '/demo/$section'
+    | '/_authenticated/app/assistant'
+    | '/_authenticated/app/medicines'
+    | '/_authenticated/app/prescriptions'
+    | '/_authenticated/app/records'
+    | '/_authenticated/app/reminders'
+    | '/_authenticated/app/scanner'
+    | '/_authenticated/app/settings'
+    | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRoute: typeof AppRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DemoRoute: typeof DemoRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -172,11 +209,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -186,93 +223,137 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/': {
-      id: '/app/'
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/demo/$section': {
+      id: '/demo/$section'
+      path: '/$section'
+      fullPath: '/demo/$section'
+      preLoaderRoute: typeof DemoSectionRouteImport
+      parentRoute: typeof DemoRoute
+    }
+    '/_authenticated/app/': {
+      id: '/_authenticated/app/'
       path: '/'
       fullPath: '/app/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/assistant': {
-      id: '/app/assistant'
+    '/_authenticated/app/assistant': {
+      id: '/_authenticated/app/assistant'
       path: '/assistant'
       fullPath: '/app/assistant'
-      preLoaderRoute: typeof AppAssistantRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppAssistantRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/medicines': {
-      id: '/app/medicines'
+    '/_authenticated/app/medicines': {
+      id: '/_authenticated/app/medicines'
       path: '/medicines'
       fullPath: '/app/medicines'
-      preLoaderRoute: typeof AppMedicinesRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppMedicinesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/prescriptions': {
-      id: '/app/prescriptions'
+    '/_authenticated/app/prescriptions': {
+      id: '/_authenticated/app/prescriptions'
       path: '/prescriptions'
       fullPath: '/app/prescriptions'
-      preLoaderRoute: typeof AppPrescriptionsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppPrescriptionsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/records': {
-      id: '/app/records'
+    '/_authenticated/app/records': {
+      id: '/_authenticated/app/records'
       path: '/records'
       fullPath: '/app/records'
-      preLoaderRoute: typeof AppRecordsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppRecordsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/reminders': {
-      id: '/app/reminders'
+    '/_authenticated/app/reminders': {
+      id: '/_authenticated/app/reminders'
       path: '/reminders'
       fullPath: '/app/reminders'
-      preLoaderRoute: typeof AppRemindersRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppRemindersRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/scanner': {
-      id: '/app/scanner'
+    '/_authenticated/app/scanner': {
+      id: '/_authenticated/app/scanner'
       path: '/scanner'
       fullPath: '/app/scanner'
-      preLoaderRoute: typeof AppScannerRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppScannerRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
-    '/app/settings': {
-      id: '/app/settings'
+    '/_authenticated/app/settings': {
+      id: '/_authenticated/app/settings'
       path: '/settings'
       fullPath: '/app/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
     }
   }
 }
 
-interface AppRouteChildren {
-  AppAssistantRoute: typeof AppAssistantRoute
-  AppMedicinesRoute: typeof AppMedicinesRoute
-  AppPrescriptionsRoute: typeof AppPrescriptionsRoute
-  AppRecordsRoute: typeof AppRecordsRoute
-  AppRemindersRoute: typeof AppRemindersRoute
-  AppScannerRoute: typeof AppScannerRoute
-  AppSettingsRoute: typeof AppSettingsRoute
-  AppIndexRoute: typeof AppIndexRoute
+interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppAssistantRoute: typeof AuthenticatedAppAssistantRoute
+  AuthenticatedAppMedicinesRoute: typeof AuthenticatedAppMedicinesRoute
+  AuthenticatedAppPrescriptionsRoute: typeof AuthenticatedAppPrescriptionsRoute
+  AuthenticatedAppRecordsRoute: typeof AuthenticatedAppRecordsRoute
+  AuthenticatedAppRemindersRoute: typeof AuthenticatedAppRemindersRoute
+  AuthenticatedAppScannerRoute: typeof AuthenticatedAppScannerRoute
+  AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
 
-const AppRouteChildren: AppRouteChildren = {
-  AppAssistantRoute: AppAssistantRoute,
-  AppMedicinesRoute: AppMedicinesRoute,
-  AppPrescriptionsRoute: AppPrescriptionsRoute,
-  AppRecordsRoute: AppRecordsRoute,
-  AppRemindersRoute: AppRemindersRoute,
-  AppScannerRoute: AppScannerRoute,
-  AppSettingsRoute: AppSettingsRoute,
-  AppIndexRoute: AppIndexRoute,
+const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppAssistantRoute: AuthenticatedAppAssistantRoute,
+  AuthenticatedAppMedicinesRoute: AuthenticatedAppMedicinesRoute,
+  AuthenticatedAppPrescriptionsRoute: AuthenticatedAppPrescriptionsRoute,
+  AuthenticatedAppRecordsRoute: AuthenticatedAppRecordsRoute,
+  AuthenticatedAppRemindersRoute: AuthenticatedAppRemindersRoute,
+  AuthenticatedAppScannerRoute: AuthenticatedAppScannerRoute,
+  AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+const AuthenticatedAppRouteWithChildren =
+  AuthenticatedAppRoute._addFileChildren(AuthenticatedAppRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface DemoRouteChildren {
+  DemoSectionRoute: typeof DemoSectionRoute
+}
+
+const DemoRouteChildren: DemoRouteChildren = {
+  DemoSectionRoute: DemoSectionRoute,
+}
+
+const DemoRouteWithChildren = DemoRoute._addFileChildren(DemoRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRoute: AppRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DemoRoute: DemoRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

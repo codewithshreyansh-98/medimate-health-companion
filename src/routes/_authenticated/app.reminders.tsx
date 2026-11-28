@@ -13,7 +13,7 @@ import { reminderStore, useReminders } from "@/lib/reminder-store";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/reminders")({
+export const Route = createFileRoute("/_authenticated/app/reminders")({
   head: () => pageHead("Reminders", "Recurring medicine reminders with taken, skipped and snoozed tracking."),
   component: Reminders,
 });

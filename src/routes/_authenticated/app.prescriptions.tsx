@@ -14,7 +14,7 @@ import { demoPrescriptions } from "@/lib/demo-data";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/prescriptions")({
+export const Route = createFileRoute("/_authenticated/app/prescriptions")({
   head: () => pageHead("Prescription Reader", "Upload, type or dictate a prescription and verify every extracted detail."),
   component: PrescriptionReader,
 });

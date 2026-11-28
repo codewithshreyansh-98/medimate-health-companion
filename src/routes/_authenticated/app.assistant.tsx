@@ -8,7 +8,7 @@ import { useVoiceInput } from "@/hooks/use-voice-input";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/assistant")({
+export const Route = createFileRoute("/_authenticated/app/assistant")({
   head: () => pageHead("AI Assistant", "Ask about your medicines and prescriptions."),
   component: Assistant,
 });

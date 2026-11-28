@@ -7,12 +7,8 @@ import { PageHeader, Panel, SafetyNote, DemoBadge } from "@/components/medimate/
 import { demoCatalog, type CatalogEntry } from "@/lib/demo-data";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/app/scanner")({
-  head: () => pageHead("Medicine Scanner", "Identify medicines from packaging, barcodes or a manual search."),
-  component: Scanner,
-});
 
-function Scanner() {
+export function Scanner() {
   const [q, setQ] = useState("");
   const [barcode, setBarcode] = useState("");
   const [result, setResult] = useState<CatalogEntry | null>(null);

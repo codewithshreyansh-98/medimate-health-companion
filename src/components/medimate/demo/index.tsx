@@ -6,23 +6,10 @@ import { daysUntil, demoActivity, demoMedicines, demoUser, medicineById } from "
 import { reminderStore, useReminders } from "@/lib/reminder-store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard — MediMate" },
-      { name: "description", content: "Your medicines, reminders and health activity at a glance." },
-      { property: "og:title", content: "Dashboard — MediMate" },
-      { property: "og:description", content: "Your personal health dashboard." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: Dashboard,
-});
 
 const activityIcon = { dose: Check, prescription: FileText, metric: Activity, document: FolderHeart, scan: ScanLine } as const;
 
-function Dashboard() {
+export function Dashboard() {
   const reminders = useReminders();
   const taken = reminders.filter((r) => r.status === "taken").length;
   const expiring = demoMedicines.filter((m) => daysUntil(m.expiry) <= 30).sort((a, b) => a.expiry.localeCompare(b.expiry));
@@ -44,8 +31,8 @@ function Dashboard() {
           <p className="mt-1 text-sm text-muted-foreground">You have {reminders.filter((r) => r.status === "pending").length} doses left today.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild><Link to="/app/scanner"><ScanLine /> Scan medicine</Link></Button>
-          <Button asChild><Link to="/app/prescriptions"><FileText /> Read prescription</Link></Button>
+          <Button variant="outline" asChild><Link to="/demo/$section" params={{ section: "scanner" }}><ScanLine /> Scan medicine</Link></Button>
+          <Button asChild><Link to="/demo/$section" params={{ section: "prescriptions" }}><FileText /> Read prescription</Link></Button>
         </div>
       </div>
 
@@ -66,7 +53,7 @@ function Dashboard() {
         <Panel className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Today's reminders</h2>
-            <Link to="/app/reminders" className="flex items-center gap-1 text-xs text-primary hover:underline">View all <ArrowRight className="size-3" /></Link>
+            <Link to="/demo/$section" params={{ section: "reminders" }} className="flex items-center gap-1 text-xs text-primary hover:underline">View all <ArrowRight className="size-3" /></Link>
           </div>
           <ul className="divide-y divide-border">
             {reminders.map((r) => {
@@ -95,7 +82,7 @@ function Dashboard() {
         </Panel>
 
         <div className="space-y-6">
-          <Link to="/app/assistant" className="group block rounded-2xl border border-primary/30 bg-linear-to-br from-primary/15 to-card p-5 shadow-glow transition-transform hover:-translate-y-0.5">
+          <Link to="/demo/$section" params={{ section: "assistant" }} className="group block rounded-2xl border border-primary/30 bg-linear-to-br from-primary/15 to-card p-5 shadow-glow transition-transform hover:-translate-y-0.5">
             <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Sparkles className="size-5" /></span>
             <h3 className="mt-4 font-semibold">Ask MediMate</h3>
             <p className="mt-1 text-sm text-muted-foreground">“Can I take Cetirizine with Metformin?”</p>
@@ -122,7 +109,7 @@ function Dashboard() {
         <Panel className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Recent health activity</h2>
-            <Link to="/app/records" className="flex items-center gap-1 text-xs text-primary hover:underline">Timeline <ArrowRight className="size-3" /></Link>
+            <Link to="/demo/$section" params={{ section: "records" }} className="flex items-center gap-1 text-xs text-primary hover:underline">Timeline <ArrowRight className="size-3" /></Link>
           </div>
           <ol className="relative space-y-5 border-l border-border pl-6">
             {demoActivity.map((a) => {

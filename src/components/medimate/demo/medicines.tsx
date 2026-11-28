@@ -8,17 +8,13 @@ import { daysUntil, demoMedicines } from "@/lib/demo-data";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/medicines")({
-  head: () => pageHead("My Medicines", "Every medicine you take, with stock and expiry tracking."),
-  component: Medicines,
-});
 
-function Medicines() {
+export function Medicines() {
   const [q, setQ] = useState("");
   const list = demoMedicines.filter((m) => m.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <div>
-      <PageHeader title="My Medicines" description="Your active medicine cabinet, as prescribed." actions={<Button asChild><Link to="/app/prescriptions"><Plus /> Add from prescription</Link></Button>} />
+      <PageHeader title="My Medicines" description="Your active medicine cabinet, as prescribed." actions={<Button asChild><Link to="/demo/$section" params={{ section: "prescriptions" }}><Plus /> Add from prescription</Link></Button>} />
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-xs"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search medicines" /></div>
         <DemoBadge />
@@ -38,7 +34,7 @@ function Medicines() {
                 <div className="rounded-lg bg-surface p-2.5"><p className="text-muted-foreground">Stock</p><p className={cn("mt-0.5 font-semibold", m.stock <= 6 && "text-warning")}>{m.stock} left</p></div>
                 <div className="rounded-lg bg-surface p-2.5"><p className="text-muted-foreground">Expires</p><p className={cn("mt-0.5 font-semibold", d <= 10 ? "text-destructive" : d <= 30 && "text-warning")}>{d} days</p></div>
               </div>
-              <Button variant="ghost" size="sm" className="mt-3 w-full" asChild><Link to="/app/reminders"><Bell /> Manage reminders</Link></Button>
+              <Button variant="ghost" size="sm" className="mt-3 w-full" asChild><Link to="/demo/$section" params={{ section: "reminders" }}><Bell /> Manage reminders</Link></Button>
             </Panel>
           );
         })}

@@ -9,10 +9,6 @@ import { PageHeader, Panel, DemoBadge } from "@/components/medimate/ui";
 import { demoActivity, demoDocuments, demoMetrics, demoPrescriptions } from "@/lib/demo-data";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/app/records")({
-  head: () => pageHead("Health Records", "Prescriptions, documents, metrics and your health timeline in one place."),
-  component: Records,
-});
 
 function Sparkline({ data }: { data: number[] }) {
   const min = Math.min(...data), max = Math.max(...data), r = max - min || 1;
@@ -20,7 +16,7 @@ function Sparkline({ data }: { data: number[] }) {
   return <svg viewBox="0 0 100 30" className="h-10 w-full" preserveAspectRatio="none"><polyline points={pts} fill="none" stroke="var(--accent)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
-function Records() {
+export function Records() {
   const [docs, setDocs] = useState(demoDocuments);
   const [metrics, setMetrics] = useState(demoMetrics);
   const [metricId, setMetricId] = useState("bp");

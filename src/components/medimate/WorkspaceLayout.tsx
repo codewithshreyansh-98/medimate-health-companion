@@ -4,11 +4,13 @@ import { Bell, FileText, FolderHeart, LayoutDashboard, Menu, Pill, ScanLine, Set
 import { Logo } from "@/components/medimate/Logo";
 import { DemoBadge } from "@/components/medimate/ui";
 import { demoUser } from "@/lib/demo-data";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-context";
+import { useHealth } from "@/hooks/use-health";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app")({
-  component: AppLayout,
-});
+
 
 const nav = [
   { to: "/app", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -21,7 +23,10 @@ const nav = [
   { to: "/app/settings", label: "Settings", icon: Settings },
 ] as const;
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ onNavigate, demo }: { onNavigate?: () => void; demo: boolean }) {
+  const { user, signOut } = useAuth();
+  const health = useHealth(!demo);
+  const name = demo ? demoUser.name : (health.data?.profile?.full_name || user?.email || "Your account");
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center px-5"><Logo to="/app" /></div>
@@ -29,7 +34,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         {nav.map((n) => (
           <Link
             key={n.to}
-            to={n.to}
+            to={demo ? "/demo/$section" : n.to}
+            params={demo ? { section: n.to === "/app" ? "dashboard" : n.to.split("/")[2] ?? "dashboard" } : {}}
             onClick={onNavigate}
             activeOptions={{ exact: "exact" in n }}
             className="group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
@@ -42,35 +48,35 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="m-3 rounded-xl border border-border bg-card p-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">AM</span>
+          <span className="grid size-9 place-items-center rounded-full bg-primary/15 text-sm font-semibold text-primary">{name.slice(0,2).toUpperCase()}</span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{demoUser.name}</p>
-            <DemoBadge label="Guest · demo" />
+            <p className="truncate text-sm font-medium">{name}</p>
+            {demo ? <DemoBadge label="Guest · demo" /> : <p className="truncate text-xs text-muted-foreground">{user?.email}</p>}
           </div>
-          <Link to="/" aria-label="Exit demo" className="text-muted-foreground hover:text-foreground"><LogOut className="size-4" /></Link>
+          {demo ? <Link to="/" aria-label="Exit demo" className="text-muted-foreground hover:text-foreground"><LogOut className="size-4" /></Link> : <Button size="icon" variant="ghost" aria-label="Sign out" onClick={() => void signOut().catch(e => toast.error(e.message))}><LogOut className="size-4" /></Button>}
         </div>
       </div>
     </div>
   );
 }
 
-function AppLayout() {
+export function WorkspaceLayout({ demo = false }: { demo?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border bg-sidebar lg:block">
-        <SidebarContent />
+        <SidebarContent demo={demo} />
       </aside>
       <div className={cn("fixed inset-0 z-40 lg:hidden", open ? "" : "pointer-events-none")}>
         <div className={cn("absolute inset-0 bg-background/70 backdrop-blur-sm transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} />
         <aside className={cn("absolute inset-y-0 left-0 w-72 border-r border-sidebar-border bg-sidebar transition-transform", open ? "translate-x-0" : "-translate-x-full")}>
-          <button className="absolute right-4 top-5 text-muted-foreground" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button>
-          <SidebarContent onNavigate={() => setOpen(false)} />
+          <Button variant="ghost" size="icon" className="absolute right-4 top-5 text-muted-foreground" onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></Button>
+          <SidebarContent demo={demo} onNavigate={() => setOpen(false)} />
         </aside>
       </div>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/70 px-4 backdrop-blur-xl lg:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="text-muted-foreground"><Menu className="size-5" /></button>
+          <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open menu" className="text-muted-foreground"><Menu className="size-5" /></Button>
           <Logo to="/app" />
           <Link to="/app/reminders" aria-label="Reminders" className="text-muted-foreground"><Bell className="size-5" /></Link>
         </header>
