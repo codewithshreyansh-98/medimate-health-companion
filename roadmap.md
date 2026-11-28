@@ -1,0 +1,4 @@
+- [ ] Create private schema and document storage.
+- [ ] Connect authentication and separate guest demo routes.
+- [ ] Connect dashboard and persistent CRUD for existing modules.
+- [ ] Verify authentication, ownership isolation, persistence, and tests.
