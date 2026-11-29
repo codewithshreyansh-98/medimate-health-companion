@@ -1,158 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowRight, Bell, Check, Clock, FileText, Pill, ScanLine, Sparkles, Activity, FolderHeart, TrendingUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { DemoBadge, Panel } from "@/components/medimate/ui";
-import { daysUntil, demoActivity, demoMedicines, demoUser, medicineById } from "@/lib/demo-data";
-import { reminderStore, useReminders } from "@/lib/reminder-store";
-import { cn } from "@/lib/utils";
-
-export const Route = createFileRoute("/_authenticated/app/")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard — MediMate" },
-      { name: "description", content: "Your medicines, reminders and health activity at a glance." },
-      { property: "og:title", content: "Dashboard — MediMate" },
-      { property: "og:description", content: "Your personal health dashboard." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: Dashboard,
-});
-
-const activityIcon = { dose: Check, prescription: FileText, metric: Activity, document: FolderHeart, scan: ScanLine } as const;
-
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { RefreshCw,Pill,Bell,FileText,AlertTriangle,ScanLine,ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Panel } from '@/components/medimate/ui';
+import { HealthState } from '@/components/medimate/HealthManager';
+import { useHealth,useHealthActions } from '@/hooks/use-health';
+import { localDate } from '@/lib/health-schemas';
+import { isScheduledToday,zonedDate } from '@/lib/reminder-schedule';
+import { pageHead } from '@/lib/seo';
+export const Route=createFileRoute('/_authenticated/app/')({ head:() => pageHead('Dashboard','Your medicines, reminders and private health activity at a glance.'),component:Dashboard });
 function Dashboard() {
-  const reminders = useReminders();
-  const taken = reminders.filter((r) => r.status === "taken").length;
-  const expiring = demoMedicines.filter((m) => daysUntil(m.expiry) <= 30).sort((a, b) => a.expiry.localeCompare(b.expiry));
-  const lowStock = demoMedicines.filter((m) => m.stock <= 6).length;
-
-  const stats = [
-    { label: "Active medicines", value: demoMedicines.length, sub: "2 prescribers", icon: Pill },
-    { label: "Doses today", value: `${taken}/${reminders.length}`, sub: "taken so far", icon: Bell },
-    { label: "7-day adherence", value: "94%", sub: "+3% vs last week", icon: TrendingUp },
-    { label: "Needs attention", value: expiring.length + lowStock, sub: "expiry & low stock", icon: AlertTriangle },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">Saturday, November 28 <DemoBadge /></div>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Good morning, {demoUser.firstName}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">You have {reminders.filter((r) => r.status === "pending").length} doses left today.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild><Link to="/app/scanner"><ScanLine /> Scan medicine</Link></Button>
-          <Button asChild><Link to="/app/prescriptions"><FileText /> Read prescription</Link></Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Panel key={s.label} className="transition-shadow hover:shadow-glow">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-medium">{s.label}</span>
-              <s.icon className="size-4 text-primary" />
-            </div>
-            <p className="mt-3 text-3xl font-bold tracking-tight">{s.value}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>
-          </Panel>
-        ))}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel className="lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">Today's reminders</h2>
-            <Link to="/app/reminders" className="flex items-center gap-1 text-xs text-primary hover:underline">View all <ArrowRight className="size-3" /></Link>
-          </div>
-          <ul className="divide-y divide-border">
-            {reminders.map((r) => {
-              const m = medicineById(r.medicineId);
-              return (
-                <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-3">
-                  <span className={cn("grid size-9 place-items-center rounded-full border", r.status === "taken" ? "border-primary bg-primary text-primary-foreground" : r.status === "skipped" ? "border-destructive/40 text-destructive" : "border-border text-muted-foreground")}>
-                    {r.status === "taken" ? <Check className="size-4" /> : <Clock className="size-4" />}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{m?.name} {m?.strength}</p>
-                    <p className="text-xs text-muted-foreground">{r.time} · {r.dose}{r.status !== "pending" && ` · ${r.status}`}</p>
-                  </div>
-                  {r.status === "pending" || r.status === "snoozed" ? (
-                    <div className="flex gap-1.5">
-                      <Button size="sm" variant="ghost" onClick={() => reminderStore.setStatus(r.id, "skipped")}>Skip</Button>
-                      <Button size="sm" onClick={() => reminderStore.setStatus(r.id, "taken")}>Take</Button>
-                    </div>
-                  ) : (
-                    <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => reminderStore.setStatus(r.id, "pending")}>Undo</Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-
-        <div className="space-y-6">
-          <Link to="/app/assistant" className="group block rounded-2xl border border-primary/30 bg-linear-to-br from-primary/15 to-card p-5 shadow-glow transition-transform hover:-translate-y-0.5">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Sparkles className="size-5" /></span>
-            <h3 className="mt-4 font-semibold">Ask MediMate</h3>
-            <p className="mt-1 text-sm text-muted-foreground">“Can I take Cetirizine with Metformin?”</p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm text-primary">Open assistant <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
-          </Link>
-          <Panel>
-            <h2 className="mb-4 font-semibold">Expiry alerts</h2>
-            <ul className="space-y-3">
-              {expiring.map((m) => {
-                const d = daysUntil(m.expiry);
-                return (
-                  <li key={m.id} className="flex items-center justify-between gap-3">
-                    <div className="min-w-0"><p className="truncate text-sm font-medium">{m.name} {m.strength}</p><p className="text-xs text-muted-foreground">{m.expiry}</p></div>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs", d <= 10 ? "bg-destructive/15 text-destructive" : "bg-warning/15 text-warning")}>{d} days</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Panel>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel className="lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">Recent health activity</h2>
-            <Link to="/app/records" className="flex items-center gap-1 text-xs text-primary hover:underline">Timeline <ArrowRight className="size-3" /></Link>
-          </div>
-          <ol className="relative space-y-5 border-l border-border pl-6">
-            {demoActivity.map((a) => {
-              const I = activityIcon[a.type as keyof typeof activityIcon];
-              return (
-                <li key={a.id} className="relative">
-                  <span className="absolute -left-[37px] grid size-6 place-items-center rounded-full border border-border bg-surface"><I className="size-3 text-primary" /></span>
-                  <p className="text-sm">{a.title}</p>
-                  <p className="text-xs text-muted-foreground">{a.time}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </Panel>
-        <Panel>
-          <h2 className="mb-4 font-semibold">Quick actions</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {([
-              ["/app/prescriptions", FileText, "Add prescription"],
-              ["/app/scanner", ScanLine, "Scan medicine"],
-              ["/app/reminders", Bell, "New reminder"],
-              ["/app/records", Activity, "Log a metric"],
-            ] as const).map(([to, I, l]) => (
-              <Link key={l} to={to} className="flex flex-col items-start gap-3 rounded-xl border border-border bg-surface/60 p-4 text-sm transition-colors hover:border-primary/40">
-                <I className="size-4 text-primary" />{l}
-              </Link>
-            ))}
-          </div>
-        </Panel>
-      </div>
-    </div>
-  );
+ const health=useHealth(), actions=useHealthActions(), data=health.data, today=localDate(), now=new Date();
+ const reminders=data?.reminders.filter(r => isScheduledToday(r,now)) ?? [], active=data?.medications.filter(m => (!m.start_date || m.start_date<=today) && (!m.end_date || m.end_date>=today)) ?? [];
+ const expiring=data?.medications.filter(m => m.expiry_date && Date.parse(m.expiry_date)-Date.parse(today)<=30*86400000).sort((a,b) => (a.expiry_date ?? '').localeCompare(b.expiry_date ?? '')) ?? [];
+ const activity=[...(data?.records ?? []).map(r => ({ id:r.id,title:r.title,date:r.created_at })),...(data?.prescriptions ?? []).map(r => ({ id:r.id,title:r.title,date:r.created_at })),...(data?.medications ?? []).map(r => ({ id:r.id,title:`Added ${r.medicine_name}`,date:r.created_at }))].sort((a,b) => b.date.localeCompare(a.date)).slice(0,8);
+ const stats=[{ label:'Active medicines',value:active.length,icon:Pill },{ label:'Doses today',value:reminders.length,icon:Bell },{ label:'Prescriptions',value:data?.counts.prescriptions ?? 0,icon:FileText },{ label:'Expiry alerts',value:expiring.length,icon:AlertTriangle }];
+ return <div className="space-y-6"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm text-muted-foreground">{now.toLocaleDateString(undefined,{ weekday:'long',month:'long',day:'numeric' })}</p><h1 className="mt-1 break-words text-3xl font-bold">Hello, {data?.profile?.full_name.split(' ')[0] || 'there'}</h1><p className="mt-1 text-sm text-muted-foreground">Your Personal Health Companion.</p></div><div className="flex gap-2"><Button aria-label="Refresh dashboard" size="icon" variant="outline" disabled={health.isFetching} onClick={() => void health.refetch()}><RefreshCw/></Button><Button asChild><Link to="/app/prescriptions"><FileText/>Read prescription</Link></Button></div></div><HealthState><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(s => <Panel key={s.label}><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">{s.label}</p><s.icon className="size-4 shrink-0 text-primary"/></div><p className="mt-3 text-3xl font-bold">{s.value}</p></Panel>)}</div><div className="grid gap-6 lg:grid-cols-3"><Panel className="lg:col-span-2"><h2 className="mb-4 font-semibold">Today's reminders</h2>{!reminders.length && <p className="text-sm text-muted-foreground">No reminders scheduled today.</p>}<ul className="divide-y divide-border">{reminders.map(r => { const med=data?.medications.find(m => m.id===r.medication_id), date=zonedDate(now,r.timezone), status=r.status_date===date ? r.dose_status : 'pending'; return <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="break-words text-sm font-medium">{med?.medicine_name ?? 'Medicine'}</p><p className="text-xs text-muted-foreground">{r.reminder_time.slice(0,5)} · {r.timezone} · {status}</p></div><div className="flex gap-2"><Button size="sm" variant="outline" disabled={actions.dose.isPending} onClick={() => actions.dose.mutate({ id:r.id,status:'skipped',date })}>Skip</Button><Button size="sm" disabled={actions.dose.isPending} onClick={() => actions.dose.mutate({ id:r.id,status:status==='taken' ? 'pending' : 'taken',date })}>{status==='taken' ? 'Undo' : 'Taken'}</Button></div></li>; })}</ul><Button className="mt-4" variant="ghost" asChild><Link to="/app/reminders">Manage reminders<ArrowRight/></Link></Button></Panel><Panel><h2 className="mb-4 font-semibold">Expiry alerts</h2>{!expiring.length && <p className="text-sm text-muted-foreground">No upcoming expiries recorded.</p>}<ul className="space-y-3">{expiring.map(m => <li key={m.id}><p className="break-words text-sm">{m.medicine_name}</p><p className="text-xs text-warning">{m.expiry_date && m.expiry_date<today ? 'Expired: ' : 'Expires: '}{m.expiry_date}</p></li>)}</ul></Panel></div><div className="grid gap-6 lg:grid-cols-3"><Panel className="lg:col-span-2"><h2 className="mb-4 font-semibold">Recent health activity</h2>{!activity.length && <p className="text-sm text-muted-foreground">Add your first medicine, prescription or health record.</p>}<ol className="space-y-4 border-l border-border pl-5">{activity.map(a => <li key={a.id}><p className="text-sm">{a.title}</p><p className="text-xs text-muted-foreground">{new Date(a.date).toLocaleString()}</p></li>)}</ol></Panel><Panel><h2 className="mb-4 font-semibold">Recent prescriptions</h2>{!data?.prescriptions.length && <p className="text-sm text-muted-foreground">No prescriptions yet.</p>}{data?.prescriptions.slice(0,3).map(p => <p key={p.id} className="mb-3 break-words text-sm">{p.title}<span className="block text-xs text-muted-foreground">{p.status}</span></p>)}<Button variant="outline" asChild><Link to="/app/scanner"><ScanLine/>Find medicine</Link></Button><Button className="mt-3" variant="outline" asChild><Link to="/app/assistant">Ask MediMate</Link></Button></Panel></div></HealthState></div>;
 }

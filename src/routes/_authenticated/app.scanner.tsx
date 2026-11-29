@@ -1,93 +1,27 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { Barcode, Camera, Info, Search, ScanLine, Pill, AlertTriangle, CalendarClock, FlaskConical } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { PageHeader, Panel, SafetyNote, DemoBadge } from "@/components/medimate/ui";
-import { demoCatalog, type CatalogEntry } from "@/lib/demo-data";
-import { pageHead } from "@/lib/seo";
-
-export const Route = createFileRoute("/_authenticated/app/scanner")({
-  head: () => pageHead("Medicine Scanner", "Identify medicines from packaging, barcodes or a manual search."),
-  component: Scanner,
-});
-
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect,useRef,useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { Camera,Barcode,Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { PageHeader,Panel,SafetyNote } from '@/components/medimate/ui';
+import { uploadDocument } from '@/components/medimate/HealthManager';
+import { medicineLookup,readDocument } from '@/lib/intelligence.functions';
+import { useAuth } from '@/lib/auth-context';
+import { supabase } from '@/integrations/supabase/client';
+import { validateDocument } from '@/lib/health-schemas';
+import { pageHead } from '@/lib/seo';
+export const Route=createFileRoute('/_authenticated/app/scanner')({ head:() => pageHead('Medicine Scanner','Read packaging and search real medicine labels with visible sources.'),component:Scanner });
+type Product=Awaited<ReturnType<typeof medicineLookup>>['products'][number];
 function Scanner() {
-  const [q, setQ] = useState("");
-  const [barcode, setBarcode] = useState("");
-  const [result, setResult] = useState<CatalogEntry | null>(null);
-  const [notFound, setNotFound] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const matches = q.trim() ? demoCatalog.filter((c) => `${c.name} ${c.generic}`.toLowerCase().includes(q.toLowerCase())) : [];
-
-  const lookupBarcode = () => {
-    const hit = demoCatalog.find((c) => c.barcode === barcode.trim());
-    setResult(hit ?? null);
-    setNotFound(!hit);
-  };
-
-  return (
-    <div className="space-y-6">
-      <PageHeader title="Medicine Scanner" description="Find out what a medicine is, what it's for and what to watch out for." />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel>
-          <div className="flex items-center gap-2 font-semibold"><Camera className="size-4 text-primary" /> Packaging photo</div>
-          <button onClick={() => fileRef.current?.click()} className="mt-4 grid aspect-video w-full place-items-center overflow-hidden rounded-xl border border-dashed border-primary/30 bg-primary/5 hover:bg-primary/10">
-            {photo ? <img src={photo} alt="Medicine packaging" className="size-full object-cover" /> : <span className="text-sm text-muted-foreground">Tap to take or upload a photo</span>}
-          </button>
-          <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
-          {photo && <p className="mt-3 flex gap-2 text-xs text-warning"><Info className="size-4 shrink-0" /> Image recognition isn't connected yet. Search by the name printed on the box.</p>}
-        </Panel>
-        <Panel>
-          <div className="flex items-center gap-2 font-semibold"><Barcode className="size-4 text-primary" /> Barcode</div>
-          <div className="relative mt-4 grid aspect-video place-items-center overflow-hidden rounded-xl border border-border bg-background">
-            <div className="absolute inset-6 rounded-lg border-2 border-primary/50" />
-            <div className="absolute inset-x-6 top-1/2 h-0.5 bg-accent shadow-glow" />
-            <ScanLine className="size-8 text-muted-foreground" />
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">Live camera scanning isn't connected yet. Enter the barcode digits:</p>
-          <div className="mt-2 flex gap-2">
-            <Input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="e.g. 8901234567890" inputMode="numeric" />
-            <Button onClick={lookupBarcode}>Look up</Button>
-          </div>
-        </Panel>
-        <Panel>
-          <div className="flex items-center gap-2 font-semibold"><Search className="size-4 text-primary" /> Search by name</div>
-          <Input className="mt-4" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try “cetirizine” or “paracetamol”" />
-          <ul className="mt-3 space-y-1">
-            {matches.map((m) => (
-              <li key={m.barcode}><button onClick={() => { setResult(m); setNotFound(false); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface"><Pill className="size-4 text-primary" />{m.name}</button></li>
-            ))}
-            {q && matches.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No match in the demo catalogue.</li>}
-          </ul>
-        </Panel>
-      </div>
-
-      {notFound && <SafetyNote>No medicine found for that barcode in the demo catalogue. Check the digits or search by name.</SafetyNote>}
-
-      {result && (
-        <Panel className="animate-fade-up">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold">{result.name}</h2>
-              <p className="text-sm text-muted-foreground">{result.generic} · {result.form}</p>
-            </div>
-            <DemoBadge label="Demo catalogue — verify with your pharmacist" />
-          </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {[[FlaskConical, "Ingredients", result.ingredients], [Pill, "Common uses", result.uses], [AlertTriangle, "Precautions", result.precautions], [CalendarClock, "Expiry", "Check the date printed on your strip or box. Add it in My Medicines to get alerts."]].map(([I, t, d]) => {
-              const Icon = I as typeof Pill;
-              return (
-                <div key={t as string} className="rounded-xl border border-border bg-surface/50 p-4">
-                  <p className="flex items-center gap-2 text-sm font-medium"><Icon className="size-4 text-primary" />{t as string}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{d as string}</p>
-                </div>
-              );
-            })}
-          </div>
-        </Panel>
-      )}
-    </div>
-  );
+ const lookup=useServerFn(medicineLookup),read=useServerFn(readDocument),{ user }=useAuth();
+ const [q,setQ]=useState(''),[barcode,setBarcode]=useState(''),[products,setProducts]=useState<Product[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[photo,setPhoto]=useState<File | null>(null),[preview,setPreview]=useState(''),[text,setText]=useState(''),[consent,setConsent]=useState(false),[camera,setCamera]=useState(false);
+ const video=useRef<HTMLVideoElement>(null),stop=useRef<(() => void) | null>(null);
+ useEffect(() => { if(!photo) { setPreview('');return; } const url=URL.createObjectURL(photo);setPreview(url);return () => URL.revokeObjectURL(url); },[photo]);
+ useEffect(() => () => stop.current?.(),[]);
+ async function search(term:string,isBarcode=false) { if(!term.trim() || busy) return; setBusy(true);setError('');setProducts([]);try { const r=await lookup({ data:{ term,barcode:isBarcode } });setProducts(r.products);setError(r.error ?? ''); } catch(e) { setError(e instanceof Error ? e.message : 'Search failed'); } finally { setBusy(false); } }
+ async function identify() { if(!photo || !user || !consent || busy) return;setBusy(true);setError('');let path:string | null=null;try { path=await uploadDocument(photo,user.id);const r=await read({ data:{ path,kind:'packaging',consent:true } });if(r.error) throw new Error(r.error);setText(r.text ?? ''); }catch(e){setError(e instanceof Error ? e.message : 'Reading failed');}finally{ if(path) await supabase.storage.from('health-documents').remove([path]);setBusy(false); } }
+ async function startCamera() { setError('');setCamera(true); try { if(!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable. Use a supported browser over HTTPS or enter the barcode manually.');const { BrowserMultiFormatReader }=await import('@zxing/browser'); const reader=new BrowserMultiFormatReader(); if(!video.current) throw new Error('Camera preview unavailable');const controls=await reader.decodeFromVideoDevice(undefined,video.current,(result) => { if(result) { setBarcode(result.getText()); stop.current?.();setCamera(false); } });stop.current=() => controls.stop(); }catch(e){setCamera(false);setError(e instanceof Error ? `${e.message}. Allow camera permission or enter digits manually.` : 'Camera permission denied. Enter digits manually.');} }
+ return <div className="space-y-6"><PageHeader title="Medicine Scanner" description="Read printed packaging and verify medicines against reliable sources."/><div className="grid gap-6 lg:grid-cols-3"><Panel><h2 className="flex items-center gap-2 font-semibold"><Camera className="size-4 text-primary"/>Packaging photo</h2><Input className="mt-4" aria-label="Medicine packaging photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) try { validateDocument(f);setPhoto(f);setText(''); } catch(e) {setError(e instanceof Error ? e.message : 'Invalid image');} }}/>{preview && <img className="mt-4 aspect-video w-full rounded-lg object-contain" src={preview} alt="Medicine packaging"/>}<label className="mt-4 flex gap-2 text-xs"><Checkbox checked={consent} onCheckedChange={v => setConsent(v===true)}/>I consent to sending this photo to the AI service, which may retain it.</label><Button className="mt-4" disabled={!photo || !consent || busy} onClick={() => void identify()}>{busy ? 'Processing…' : 'Read packaging'}</Button>{text && <p className="mt-4 whitespace-pre-wrap text-sm">{text}</p>}</Panel><Panel><h2 className="flex items-center gap-2 font-semibold"><Barcode className="size-4 text-primary"/>Barcode</h2><video ref={video} muted autoPlay playsInline className={camera ? 'mt-4 aspect-video w-full rounded-lg bg-surface' : 'hidden'}/><Button className="mt-4" variant="outline" onClick={() => { if(camera){stop.current?.();setCamera(false);}else void startCamera(); }}>{camera ? 'Stop camera' : 'Scan with camera'}</Button><div className="mt-4 flex gap-2"><Input aria-label="Barcode or NDC" value={barcode} onChange={e => setBarcode(e.target.value)} placeholder="Barcode digits or package NDC"/><Button disabled={busy || !barcode.trim()} onClick={() => void search(barcode,true)}>Look up</Button></div><p className="mt-3 text-xs text-muted-foreground">US package NDC lookup is supported. UPC/EAN medicine coverage varies; confirm the printed name with a pharmacist.</p></Panel><Panel><h2 className="flex items-center gap-2 font-semibold"><Search className="size-4 text-primary"/>Search by name</h2><form onSubmit={e => { e.preventDefault();void search(q); }} className="mt-4 space-y-3"><Input aria-label="Medicine search" value={q} onChange={e => setQ(e.target.value)} placeholder="Medicine or generic name"/><Button disabled={busy || q.trim().length<2}>{busy ? 'Searching…' : 'Search FDA labels'}</Button></form></Panel></div>{error && <p role="alert" className="text-sm text-warning">{error}</p>}<SafetyNote>Packaging transcription and search matches are not verified identification. Confirm the exact product and instructions with a pharmacist. US FDA labels do not cover every country or medicine.</SafetyNote><div className="space-y-4">{products.map(p => <Panel key={p.id}><h2 className="break-words text-xl font-bold">{p.name}</h2><p className="text-sm text-muted-foreground">{p.generic} · {p.manufacturer}</p><p className="mt-2 text-xs text-warning">Source label — not verified as your product</p><dl className="mt-5 grid gap-5 md:grid-cols-2">{[['Ingredients',p.ingredients],['Label usage information',p.uses],['Warnings',p.warnings]].map(([label,value]) => <div key={label}><dt className="font-medium">{label}</dt><dd className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-sm text-muted-foreground">{value}</dd></div>)}</dl><a className="mt-4 inline-block text-sm text-primary underline" href={p.source} target="_blank" rel="noreferrer">Source: US FDA</a></Panel>)}</div></div>;
 }

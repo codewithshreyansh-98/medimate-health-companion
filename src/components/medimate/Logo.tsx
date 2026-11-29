@@ -12,7 +12,7 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ to = "/" }: { to?: "/" | "/app" }) {
+export function Logo({ to = "/" }: { to?: "/" | "/app" | "/demo" }) {
   return (
     <Link to={to} className="flex items-center gap-2.5 font-bold tracking-tight">
       <LogoMark />

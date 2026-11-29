@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { useHealth } from "@/hooks/use-health";
 import { toast } from "sonner";
+import { useDoseNotifications } from '@/hooks/use-dose-notifications';
 import { cn } from "@/lib/utils";
 
 
@@ -29,7 +30,7 @@ function SidebarContent({ onNavigate, demo }: { onNavigate?: () => void; demo: b
   const name = demo ? demoUser.name : (health.data?.profile?.full_name || user?.email || "Your account");
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-5"><Logo to="/app" /></div>
+      <div className="flex h-16 items-center px-5"><Logo to={demo ? "/demo" : "/app"} /></div>
       <nav className="flex-1 space-y-0.5 px-3 py-2">
         {nav.map((n) => (
           <Link
@@ -60,10 +61,13 @@ function SidebarContent({ onNavigate, demo }: { onNavigate?: () => void; demo: b
   );
 }
 
+function NotificationMonitor() { useDoseNotifications(); return null; }
+
 export function WorkspaceLayout({ demo = false }: { demo?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background">
+      {!demo && <NotificationMonitor />}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border bg-sidebar lg:block">
         <SidebarContent demo={demo} />
       </aside>
@@ -77,8 +81,8 @@ export function WorkspaceLayout({ demo = false }: { demo?: boolean }) {
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-background/70 px-4 backdrop-blur-xl lg:hidden">
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open menu" className="text-muted-foreground"><Menu className="size-5" /></Button>
-          <Logo to="/app" />
-          <Link to="/app/reminders" aria-label="Reminders" className="text-muted-foreground"><Bell className="size-5" /></Link>
+          <Logo to={demo ? "/demo" : "/app"} />
+          <Link to={demo ? "/demo/$section" : "/app/reminders"} params={demo ? { section:"reminders" } : {}} aria-label="Reminders" className="text-muted-foreground"><Bell className="size-5" /></Link>
         </header>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
           <Outlet />

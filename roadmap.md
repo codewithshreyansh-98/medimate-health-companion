@@ -1,5 +1,5 @@
 - [ ] P0: Finish authentication, private schema, isolated demo, and real dashboard.
 - [ ] P1: Persist medicines, verified prescriptions, documents, recurring reminders and history.
 - [ ] P2: Secure AI chat, document extraction, real medicine search and camera scanning.
-- [ ] P3: Administrator registration export and optional Google Sheets synchronization.
+- [ ] P3: Administrator registration export and registration synchronization to the supplied private spreadsheet.
 - [ ] Verify end-to-end flows, ownership isolation, responsive screens and report configuration gaps.

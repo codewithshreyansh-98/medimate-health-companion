@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, FileUp, Mic, MicOff, Type, Wand2, CheckCircle2, Trash2, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,10 +7,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader, Panel, SafetyNote, DemoBadge } from "@/components/medimate/ui";
+import { PageHeader, Panel, SafetyNote } from "@/components/medimate/ui";
 import { parsePrescriptionText, type ExtractedMedicine } from "@/lib/prescription-parser";
 import { useVoiceInput } from "@/hooks/use-voice-input";
-import { demoPrescriptions } from "@/lib/demo-data";
+import { useServerFn } from '@tanstack/react-start';
+import { useQueryClient } from '@tanstack/react-query';
+import { readDocument, saveVerifiedPrescription } from '@/lib/intelligence.functions';
+import { HealthManager, uploadDocument } from '@/components/medimate/HealthManager';
+import { useAuth } from '@/lib/auth-context';
+import { validateDocument } from '@/lib/health-schemas';
+import { supabase } from '@/integrations/supabase/client';
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -19,15 +25,19 @@ export const Route = createFileRoute("/_authenticated/app/prescriptions")({
   component: PrescriptionReader,
 });
 
-const sample = "Amoxicillin 500 mg three times daily for 5 days\nParacetamol 650mg SOS\nPantoprazole 40 mg once daily before breakfast for 2 weeks\nVit D3 weekly";
-
 type Field = "name" | "strength" | "frequency" | "duration";
 
 function PrescriptionReader() {
   const [text, setText] = useState("");
-  const [file, setFile] = useState<{ name: string; url: string | null } | null>(null);
+  const [file, setFile] = useState<{ name: string; url: string | null; raw: File } | null>(null);
   const [items, setItems] = useState<ExtractedMedicine[]>([]);
   const [verified, setVerified] = useState(false);
+  const { user } = useAuth(); const client=useQueryClient();
+  const read=useServerFn(readDocument), save=useServerFn(saveVerifiedPrescription);
+  const [busy,setBusy]=useState(false),[consent,setConsent]=useState(false),[path,setPath]=useState<string | null>(null),[error,setError]=useState('');
+  useEffect(() => () => { if(file?.url) URL.revokeObjectURL(file.url); },[file]);
+  async function extractImage() { if(!file || !user || !consent || busy) return; setBusy(true); setError(''); try { const uploaded=path ?? await uploadDocument(file.raw,user.id); setPath(uploaded); const result=await read({ data:{ path:uploaded,kind:'prescription',consent:true } }); if(result.error) throw new Error(result.error); setText(result.text ?? ''); setVerified(false); setItems([]); } catch(e) { setError(e instanceof Error ? e.message : 'Reading failed'); } finally { setBusy(false); } }
+  async function persist() { if(!verified || !user || busy) return; setBusy(true); setError(''); try { const uploaded=file ? path ?? await uploadDocument(file.raw,user.id) : null; setPath(uploaded); await save({ data:{ title:file?.name ?? 'Verified prescription',text,path:uploaded,fileName:file?.name ?? null,verified:true,medicines:items.map(x => ({ medicine_name:x.name.value,strength:x.strength.value,dosage:'',frequency:x.frequency.value,instructions:x.source })) } }); await client.invalidateQueries({ queryKey:['health'] }); toast.success('Prescription and medicines saved'); setItems([]);setText('');setFile(null);setPath(null); } catch(e) { setError(e instanceof Error ? e.message : 'Saving failed'); } finally { setBusy(false); } }
   const inputRef = useRef<HTMLInputElement>(null);
   const appendText = useCallback((t: string) => setText((p) => (p ? `${p}\n${t}` : t)), []);
   const voice = useVoiceInput(appendText);
@@ -39,7 +49,7 @@ function PrescriptionReader() {
   };
 
   const update = (id: string, f: Field, value: string) =>
-    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, [f]: { value, confident: value.trim() !== "" } } : x)));
+    { setVerified(false); setItems((xs) => xs.map((x) => (x.id === id ? { ...x, [f]: { value, confident: value.trim() !== "" } } : x))); };
 
   const uncertain = items.reduce((n, x) => n + (["name", "strength", "frequency", "duration"] as Field[]).filter((f) => !x[f].confident).length, 0);
 
@@ -65,23 +75,25 @@ function PrescriptionReader() {
                 <span className="text-sm font-medium">Drop or choose an image / PDF</span>
                 <span className="text-xs text-muted-foreground">JPG, PNG or PDF up to 10 MB</span>
               </button>
-              <input ref={inputRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => {
+              <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) setFile({ name: f.name, url: f.type.startsWith("image/") ? URL.createObjectURL(f) : null });
+                if (f) { try { validateDocument(f); if(path) void supabase.storage.from("health-documents").remove([path]); setPath(null);setText("");setItems([]);setVerified(false);setFile({ name:f.name,raw:f,url:URL.createObjectURL(f) }); } catch(e) { toast.error(e instanceof Error ? e.message : "Invalid file"); } }
               }} />
               {file && (
                 <div className="space-y-3">
-                  {file.url && <img src={file.url} alt="Uploaded prescription" className="max-h-56 w-full rounded-lg border border-border object-contain" />}
+                  {file.url && (file.raw.type === "application/pdf" ? <iframe title="Prescription preview" src={file.url} className="h-64 w-full rounded-lg border border-border" /> : <img src={file.url} alt="Uploaded prescription" className="max-h-56 w-full rounded-lg border border-border object-contain" />)}
                   <p className="truncate text-xs text-muted-foreground">{file.name}</p>
                   <div className="flex gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-                    <Info className="size-4 shrink-0" /> Automatic image reading (OCR) isn't connected yet. Please type what you see on the prescription in the Type tab.
+                    <Info className="size-4 shrink-0" /> AI transcription may misread handwriting. Verify every word against the original, or enter it manually.
                   </div>
                 </div>
               )}
+              <label className="flex gap-2 text-xs"><Checkbox checked={consent} onCheckedChange={v => setConsent(v===true)} />I consent to sending this document to the AI service for reading. The provider may retain it.</label>
+              <Button disabled={!file || !consent || busy} onClick={() => void extractImage()}>{busy ? 'Processing…' : 'Read uploaded document'}</Button>
             </TabsContent>
             <TabsContent value="text" className="mt-4 space-y-3">
-              <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} placeholder={"One medicine per line, e.g.\nAmoxicillin 500 mg three times daily for 5 days"} />
-              <button className="text-xs text-primary hover:underline" onClick={() => setText(sample)}>Use sample prescription text</button>
+              <Textarea value={text} onChange={(e) => { setText(e.target.value);setItems([]);setVerified(false); }} rows={8} placeholder={"One medicine per line, e.g.\nAmoxicillin 500 mg three times daily for 5 days"} />
+
             </TabsContent>
             <TabsContent value="voice" className="mt-4 flex flex-col items-center gap-4 py-6 text-center">
               <button onClick={voice.toggle} className={cn("grid size-20 place-items-center rounded-full bg-primary text-primary-foreground", voice.listening && "animate-pulse-ring")} aria-label={voice.listening ? "Stop listening" : "Start listening"}>
@@ -131,7 +143,7 @@ function PrescriptionReader() {
                 <Checkbox checked={verified} onCheckedChange={(v) => setVerified(v === true)} className="mt-0.5" />
                 I have checked every detail against my original prescription.
               </label>
-              <Button className="w-full" disabled={!verified} onClick={() => { toast.success(`${items.length} medicines saved to My Medicines (demo).`); setItems([]); setText(""); }}>
+              <Button className="w-full" disabled={!verified || busy || !items.length || items.some(x => !x.name.value.trim())} onClick={() => void persist()}>
                 <CheckCircle2 /> Save verified prescription
               </Button>
             </div>
@@ -139,17 +151,8 @@ function PrescriptionReader() {
         </Panel>
       </div>
 
-      <Panel>
-        <div className="mb-4 flex items-center gap-2"><h2 className="font-semibold">Prescription history</h2><DemoBadge /></div>
-        <ul className="divide-y divide-border">
-          {demoPrescriptions.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-              <div className="min-w-0"><p className="truncate font-medium">{p.doctor}</p><p className="truncate text-xs text-muted-foreground">{p.clinic} · {p.items} medicines</p></div>
-              <div className="shrink-0 text-right"><p className="text-xs text-muted-foreground">{p.date}</p><p className="text-xs text-primary">{p.status}</p></div>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <HealthManager table="prescriptions" compact />
     </div>
   );
 }
