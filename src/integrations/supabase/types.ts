@@ -58,6 +58,41 @@ export type Database = {
           },
         ]
       }
+      chat_history: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       health_records: {
         Row: {
           created_at: string
@@ -109,11 +144,13 @@ export type Database = {
           end_date: string | null
           expiry_date: string | null
           frequency: string | null
+          generic_name: string | null
           id: string
           instructions: string | null
           medicine_name: string
           start_date: string | null
           stock: number | null
+          strength: string | null
           updated_at: string
           user_id: string
         }
@@ -123,11 +160,13 @@ export type Database = {
           end_date?: string | null
           expiry_date?: string | null
           frequency?: string | null
+          generic_name?: string | null
           id?: string
           instructions?: string | null
           medicine_name: string
           start_date?: string | null
           stock?: number | null
+          strength?: string | null
           updated_at?: string
           user_id: string
         }
@@ -137,11 +176,13 @@ export type Database = {
           end_date?: string | null
           expiry_date?: string | null
           frequency?: string | null
+          generic_name?: string | null
           id?: string
           instructions?: string | null
           medicine_name?: string
           start_date?: string | null
           stock?: number | null
+          strength?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -160,13 +201,16 @@ export type Database = {
           created_at: string
           dose: string | null
           dose_status: string
+          end_date: string | null
           id: string
           is_active: boolean
           medication_id: string
           reminder_days: number[]
           reminder_time: string
           snoozed_until: string | null
+          start_date: string | null
           status_date: string | null
+          timezone: string
           updated_at: string
           user_id: string
         }
@@ -174,13 +218,16 @@ export type Database = {
           created_at?: string
           dose?: string | null
           dose_status?: string
+          end_date?: string | null
           id?: string
           is_active?: boolean
           medication_id: string
           reminder_days?: number[]
           reminder_time: string
           snoozed_until?: string | null
+          start_date?: string | null
           status_date?: string | null
+          timezone?: string
           updated_at?: string
           user_id: string
         }
@@ -188,13 +235,16 @@ export type Database = {
           created_at?: string
           dose?: string | null
           dose_status?: string
+          end_date?: string | null
           id?: string
           is_active?: boolean
           medication_id?: string
           reminder_days?: number[]
           reminder_time?: string
           snoozed_until?: string | null
+          start_date?: string | null
           status_date?: string | null
+          timezone?: string
           updated_at?: string
           user_id?: string
         }
@@ -219,32 +269,41 @@ export type Database = {
         Row: {
           created_at: string
           extracted_text: string | null
+          extraction_status: string
+          file_name: string | null
           file_path: string | null
           id: string
           status: string
           title: string
           updated_at: string
           user_id: string
+          verified: boolean
         }
         Insert: {
           created_at?: string
           extracted_text?: string | null
+          extraction_status?: string
+          file_name?: string | null
           file_path?: string | null
           id?: string
           status?: string
           title: string
           updated_at?: string
           user_id: string
+          verified?: boolean
         }
         Update: {
           created_at?: string
           extracted_text?: string | null
+          extraction_status?: string
+          file_name?: string | null
           file_path?: string | null
           id?: string
           status?: string
           title?: string
           updated_at?: string
           user_id?: string
+          verified?: boolean
         }
         Relationships: [
           {
@@ -283,15 +342,143 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_records: {
+        Row: {
+          account_status: string
+          created_at: string
+          email: string
+          full_name: string
+          registered_at: string
+          sheets_synced_at: string | null
+          signup_method: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_status: string
+          created_at?: string
+          email: string
+          full_name: string
+          registered_at: string
+          sheets_synced_at?: string | null
+          signup_method: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_status?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          registered_at?: string
+          sheets_synced_at?: string | null
+          signup_method?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reminder_logs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          reminder_id: string
+          scheduled_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          reminder_id: string
+          scheduled_at: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          reminder_id?: string
+          scheduled_at?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reminder_logs_reminder_id_user_id_fkey"
+            columns: ["reminder_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "medicine_reminders"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "reminder_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      record_dose: {
+        Args: { _id: string; _scheduled_at: string; _status: string }
+        Returns: undefined
+      }
+      save_verified_prescription: {
+        Args: {
+          _file_name: string
+          _medicines: Json
+          _path: string
+          _text: string
+          _title: string
+        }
+        Returns: string
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -418,6 +605,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
