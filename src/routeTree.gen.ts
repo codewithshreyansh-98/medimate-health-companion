@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as DemoSectionRouteImport } from './routes/demo.$section'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/app.admin'
 import { Route as AuthenticatedAppAssistantRouteImport } from './routes/_authenticated/app.assistant'
 import { Route as AuthenticatedAppMedicinesRouteImport } from './routes/_authenticated/app.medicines'
 import { Route as AuthenticatedAppPrescriptionsRouteImport } from './routes/_authenticated/app.prescriptions'
@@ -62,6 +63,11 @@ const DemoSectionRoute = DemoSectionRouteImport.update({
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppAdminRoute = AuthenticatedAppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
 const AuthenticatedAppAssistantRoute =
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/demo/$section': typeof DemoSectionRoute
+  '/app/admin': typeof AuthenticatedAppAdminRoute
   '/app/assistant': typeof AuthenticatedAppAssistantRoute
   '/app/medicines': typeof AuthenticatedAppMedicinesRoute
   '/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/demo/$section': typeof DemoSectionRoute
+  '/app/admin': typeof AuthenticatedAppAdminRoute
   '/app/assistant': typeof AuthenticatedAppAssistantRoute
   '/app/medicines': typeof AuthenticatedAppMedicinesRoute
   '/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/demo/$section': typeof DemoSectionRoute
+  '/_authenticated/app/admin': typeof AuthenticatedAppAdminRoute
   '/_authenticated/app/assistant': typeof AuthenticatedAppAssistantRoute
   '/_authenticated/app/medicines': typeof AuthenticatedAppMedicinesRoute
   '/_authenticated/app/prescriptions': typeof AuthenticatedAppPrescriptionsRoute
@@ -163,6 +172,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app'
     | '/demo/$section'
+    | '/app/admin'
     | '/app/assistant'
     | '/app/medicines'
     | '/app/prescriptions'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/reset-password'
     | '/demo/$section'
+    | '/app/admin'
     | '/app/assistant'
     | '/app/medicines'
     | '/app/prescriptions'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/app'
     | '/demo/$section'
+    | '/_authenticated/app/admin'
     | '/_authenticated/app/assistant'
     | '/_authenticated/app/medicines'
     | '/_authenticated/app/prescriptions'
@@ -271,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/admin': {
+      id: '/_authenticated/app/admin'
+      path: '/admin'
+      fullPath: '/app/admin'
+      preLoaderRoute: typeof AuthenticatedAppAdminRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/assistant': {
       id: '/_authenticated/app/assistant'
       path: '/assistant'
@@ -324,6 +343,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRoute
   AuthenticatedAppAssistantRoute: typeof AuthenticatedAppAssistantRoute
   AuthenticatedAppMedicinesRoute: typeof AuthenticatedAppMedicinesRoute
   AuthenticatedAppPrescriptionsRoute: typeof AuthenticatedAppPrescriptionsRoute
@@ -335,6 +355,7 @@ interface AuthenticatedAppRouteChildren {
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppAdminRoute: AuthenticatedAppAdminRoute,
   AuthenticatedAppAssistantRoute: AuthenticatedAppAssistantRoute,
   AuthenticatedAppMedicinesRoute: AuthenticatedAppMedicinesRoute,
   AuthenticatedAppPrescriptionsRoute: AuthenticatedAppPrescriptionsRoute,

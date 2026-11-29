@@ -137,6 +137,30 @@ export type Database = {
           },
         ]
       }
+      integration_settings: {
+        Row: {
+          created_at: string
+          id: string
+          privacy_confirmed: boolean
+          spreadsheet_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          privacy_confirmed?: boolean
+          spreadsheet_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          privacy_confirmed?: boolean
+          spreadsheet_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       medications: {
         Row: {
           created_at: string
@@ -349,6 +373,7 @@ export type Database = {
           email: string
           full_name: string
           registered_at: string
+          sheet_row: number
           sheets_synced_at: string | null
           signup_method: string
           updated_at: string
@@ -360,6 +385,7 @@ export type Database = {
           email: string
           full_name: string
           registered_at: string
+          sheet_row?: never
           sheets_synced_at?: string | null
           signup_method: string
           updated_at?: string
@@ -371,6 +397,7 @@ export type Database = {
           email?: string
           full_name?: string
           registered_at?: string
+          sheet_row?: never
           sheets_synced_at?: string | null
           signup_method?: string
           updated_at?: string
