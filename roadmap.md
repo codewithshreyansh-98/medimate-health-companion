@@ -1,5 +1,5 @@
-- [ ] Create private schema and document storage.
-- [ ] Connect authentication and separate guest demo routes.
-- [ ] Connect dashboard and persistent CRUD for existing modules.
-- [ ] Verify authentication, ownership isolation, persistence, and tests.
-- [x] Fix the reported date-field and Supabase write type errors without continuing Phase 1 integration.
+- [ ] P0: Finish authentication, private schema, isolated demo, and real dashboard.
+- [ ] P1: Persist medicines, verified prescriptions, documents, recurring reminders and history.
+- [ ] P2: Secure AI chat, document extraction, real medicine search and camera scanning.
+- [ ] P3: Administrator registration export and optional Google Sheets synchronization.
+- [ ] Verify end-to-end flows, ownership isolation, responsive screens and report configuration gaps.

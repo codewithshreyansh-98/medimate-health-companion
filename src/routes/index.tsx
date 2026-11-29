@@ -3,6 +3,7 @@ import { ArrowRight, Bell, FileText, Lock, ScanLine, Sparkles, FolderHeart, Shie
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/medimate/Logo";
 import { DashboardPreview } from "@/components/medimate/DashboardPreview";
+import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,6 +35,7 @@ const steps = [
 ];
 
 function Landing() {
+  const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen overflow-x-hidden bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-background/70 backdrop-blur-xl">
@@ -45,8 +47,7 @@ function Landing() {
             <a href="#privacy" className="hover:text-foreground">Privacy</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild><Link to="/auth">Log in</Link></Button>
-            <Button size="sm" asChild><Link to="/auth" search={{ mode: "signup" }}>Get Started</Link></Button>
+            {user ? <><Button size="sm" asChild><Link to="/app">Dashboard</Link></Button><Button variant="ghost" size="sm" onClick={() => void signOut()}>Log out</Button></> : <><Button variant="ghost" size="sm" asChild><Link to="/auth">Log in</Link></Button><Button size="sm" asChild><Link to="/auth" search={{ mode: "signup" }}>Get Started</Link></Button></>}
           </div>
         </div>
       </header>
@@ -69,7 +70,7 @@ function Landing() {
               <Link to="/auth" search={{ mode: "signup" }}>Get Started <ArrowRight /></Link>
             </Button>
             <Button size="lg" variant="outline" className="border-border bg-card/50" asChild>
-              <Link to="/app">Explore Demo</Link>
+              <Link to="/demo/$section" params={{ section: 'dashboard' }}>Explore Demo</Link>
             </Button>
           </div>
           <div className="animate-fade-up mx-auto mt-16 max-w-4xl text-left [animation-delay:320ms]">
@@ -143,7 +144,7 @@ function Landing() {
           <div className="flex gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
             <a href="#privacy" className="hover:text-foreground">Privacy</a>
-            <Link to="/app" className="hover:text-foreground">Demo</Link>
+            <Link to="/demo/$section" params={{ section: 'dashboard' }} className="hover:text-foreground">Demo</Link>
           </div>
         </div>
       </footer>
